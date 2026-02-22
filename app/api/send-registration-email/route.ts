@@ -5,9 +5,9 @@ export async function POST(request: NextRequest) {
   try {
     console.log('Processing job seeker registration email...')
     const formData = await request.json()
-    console.log('Form data received:', { 
-      fullName: formData.fullName, 
-      email: formData.email 
+    console.log('Form data received:', {
+      fullName: formData.fullName,
+      email: formData.email
     })
 
     // Create transporter using Hostinger SMTP
