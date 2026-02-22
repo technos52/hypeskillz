@@ -1,43 +1,57 @@
 # Email Setup Guide
 
-## Gmail Configuration
+## Hostinger Email Configuration
 
-To send emails from your Job Seeker Registration form, you need to configure Gmail SMTP:
+To send emails from your registration forms, you need to configure Hostinger SMTP:
 
-### Step 1: Enable 2-Factor Authentication
-1. Go to your Google Account settings
-2. Navigate to Security
-3. Enable 2-Step Verification if not already enabled
+### Step 1: Get Your Hostinger Email Credentials
+1. Log into your Hostinger control panel
+2. Go to Email section
+3. Create or use an existing email account (e.g., support@yourdomain.com)
+4. Note down your email address and password
 
-### Step 2: Generate App Password
-1. In Google Account Security settings
-2. Go to "2-Step Verification"
-3. Scroll down to "App passwords"
-4. Generate a new app password for "Mail"
-5. Copy the generated 16-character password
-
-### Step 3: Update Environment Variables
-1. Open `.env.local` file in your project root
-2. Replace the placeholder values:
+### Step 2: Update Environment Variables
+1. Create or update `.env.local` file in your project root
+2. Add your Hostinger email credentials:
    ```
-   EMAIL_USER=your-actual-email@gmail.com
-   EMAIL_PASS=your-16-character-app-password
+   EMAIL_USER=support@yourdomain.com
+   EMAIL_PASS=your-email-password
    ```
+
+### Step 3: SMTP Configuration
+The application is configured to use Hostinger's SMTP settings:
+- **Host:** smtp.hostinger.com
+- **Port:** 587
+- **Security:** STARTTLS
+- **Authentication:** Required
 
 ### Step 4: Test the Setup
 1. Run your development server: `npm run dev`
-2. Go to the Job Seeker Registration page
+2. Go to any registration page (Job Seeker, Freelancer, or Employer)
 3. Fill out and submit the form
-4. Check if the email is received at imshailesharma@gmail.com
+4. Check if the email is received at Support@Hypeskill.in
 
-## Alternative Email Providers
+## Alternative SMTP Configurations
 
-If you prefer to use other email providers, update the transporter configuration in `app/api/send-registration-email/route.ts`:
+If you need to use different SMTP settings, you can modify the transporter configuration in the API routes:
 
-### For Outlook/Hotmail:
+### For Gmail:
 ```javascript
 const transporter = nodemailer.createTransporter({
-  service: 'hotmail',
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS, // Use App Password for Gmail
+  },
+})
+```
+
+### For Other Hostinger Ports:
+```javascript
+const transporter = nodemailer.createTransporter({
+  host: 'smtp.hostinger.com',
+  port: 465, // Use 465 for SSL
+  secure: true, // true for 465, false for other ports
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
@@ -60,5 +74,12 @@ const transporter = nodemailer.createTransporter({
 
 ## Security Notes
 - Never commit your `.env.local` file to version control
-- Use App Passwords instead of regular passwords for Gmail
+- Use strong passwords for your email accounts
 - Consider using environment-specific email addresses for different deployments
+- Make sure your domain's SPF and DKIM records are properly configured for better deliverability
+
+## Troubleshooting
+- If emails aren't sending, check your Hostinger email account is active
+- Verify your domain's email settings in Hostinger control panel
+- Check spam folders if emails aren't received
+- Ensure your hosting plan includes email functionality

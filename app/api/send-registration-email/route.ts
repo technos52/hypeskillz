@@ -5,14 +5,23 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.json()
 
-    // Create transporter using Gmail SMTP
+    // Create transporter using Hostinger SMTP
     const transporter = nodemailer.createTransport({
-      service: 'gmail',
+      host: 'smtp.hostinger.com',
+      port: 587,
+      secure: false, // true for 465, false for other ports
       auth: {
         user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS?.replace(/\s/g, ''), // Remove any spaces from app password
+        pass: process.env.EMAIL_PASS,
       },
+      tls: {
+        rejectUnauthorized: false
+      }
     })
+
+    // Verify transporter configuration
+    await transporter.verify()
+    console.log('SMTP connection verified successfully')
 
     // Format work categories
     const workCategoriesText = formData.workCategories.length > 0

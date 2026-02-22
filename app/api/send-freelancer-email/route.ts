@@ -5,14 +5,43 @@ export async function POST(request: NextRequest) {
     try {
         const formData = await request.json()
 
-        // Create transporter using Gmail SMTP
+        // Create transporter using Hostinger SMTP (Alternative configuration)
         const transporter = nodemailer.createTransporter({
-            service: 'gmail',
+            host: 'smtp.hostinger.com',
+            port: 465,
+            secure: true, // true for 465, false for other ports
             auth: {
                 user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS?.replace(/\s/g, ''), // Remove any spaces from app password
+                pass: process.env.EMAIL_PASS,
             },
+            tls: {
+                rejectUnauthorized: false
+            }
         })
+
+        // Verify transporter configuration
+        try {
+            await transporter.verify()
+            console.log('SMTP connection verified successfully')
+        } catch (verifyError) {
+            console.log('SMTP verification failed, trying alternative config...')
+            // Fallback to port 587
+            const fallbackTransporter = nodemailer.createTransporter({
+                host: 'smtp.hostinger.com',
+                port: 587,
+                secure: false,
+                auth: {
+                    user: process.env.EMAIL_USER,
+                    pass: process.env.EMAIL_PASS,
+                },
+                tls: {
+                    rejectUnauthorized: false
+                }
+            })
+            await fallbackTransporter.verify()
+            console.log('Fallback SMTP connection verified')
+            return fallbackTransporter
+        }
 
         // Create email content
         const emailContent = `
