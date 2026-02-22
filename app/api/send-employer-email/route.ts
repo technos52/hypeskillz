@@ -3,10 +3,16 @@ import nodemailer from 'nodemailer'
 
 export async function POST(request: NextRequest) {
     try {
+        console.log('Processing employer registration email...')
         const formData = await request.json()
+        console.log('Form data received:', { 
+            ownerName: formData.ownerName, 
+            businessName: formData.businessName,
+            email: formData.email 
+        })
 
         // Create transporter using Hostinger SMTP
-        const transporter = nodemailer.createTransporter({
+        const transporter = nodemailer.createTransport({
             host: 'smtp.hostinger.com',
             port: 587,
             secure: false, // true for 465, false for other ports
@@ -15,11 +21,16 @@ export async function POST(request: NextRequest) {
                 pass: process.env.EMAIL_PASS,
             },
             tls: {
-                rejectUnauthorized: false
-            }
+                rejectUnauthorized: false,
+                ciphers: 'SSLv3'
+            },
+            connectionTimeout: 60000, // 60 seconds
+            greetingTimeout: 30000, // 30 seconds
+            socketTimeout: 60000, // 60 seconds
         })
 
         // Verify transporter configuration
+        console.log('Verifying SMTP connection...')
         await transporter.verify()
         console.log('SMTP connection verified successfully')
 
@@ -64,12 +75,14 @@ export async function POST(request: NextRequest) {
     `
 
         // Send email
-        await transporter.sendMail({
+        console.log('Sending email...')
+        const info = await transporter.sendMail({
             from: process.env.EMAIL_USER,
             to: 'Support@Hypeskill.in',
             subject: `New Employer Registration - ${formData.ownerName || formData.businessName}`,
             html: emailContent,
         })
+        console.log('Email sent successfully:', info.messageId)
 
         return NextResponse.json({ success: true, message: 'Email sent successfully' })
     } catch (error) {

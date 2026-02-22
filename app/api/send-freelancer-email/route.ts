@@ -6,7 +6,7 @@ export async function POST(request: NextRequest) {
         const formData = await request.json()
 
         // Create transporter using Hostinger SMTP (Alternative configuration)
-        const transporter = nodemailer.createTransporter({
+        const transporter = nodemailer.createTransport({
             host: 'smtp.hostinger.com',
             port: 465,
             secure: true, // true for 465, false for other ports
@@ -20,13 +20,14 @@ export async function POST(request: NextRequest) {
         })
 
         // Verify transporter configuration
+        let activeTransporter = transporter;
         try {
             await transporter.verify()
             console.log('SMTP connection verified successfully')
         } catch (verifyError) {
             console.log('SMTP verification failed, trying alternative config...')
             // Fallback to port 587
-            const fallbackTransporter = nodemailer.createTransporter({
+            const fallbackTransporter = nodemailer.createTransport({
                 host: 'smtp.hostinger.com',
                 port: 587,
                 secure: false,
@@ -40,7 +41,7 @@ export async function POST(request: NextRequest) {
             })
             await fallbackTransporter.verify()
             console.log('Fallback SMTP connection verified')
-            return fallbackTransporter
+            activeTransporter = fallbackTransporter
         }
 
         // Create email content
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest) {
     `
 
         // Send email
-        await transporter.sendMail({
+        await activeTransporter.sendMail({
             from: process.env.EMAIL_USER,
             to: 'Support@Hypeskill.in',
             subject: `New Freelancer Registration - ${formData.fullName}`,

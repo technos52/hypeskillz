@@ -8,7 +8,7 @@ export async function GET() {
     console.log('EMAIL_PASS exists:', !!process.env.EMAIL_PASS)
 
     // Test Hostinger SMTP configuration
-    const transporter = nodemailer.createTransporter({
+    const transporter = nodemailer.createTransport({
       host: 'smtp.hostinger.com',
       port: 587,
       secure: false,
